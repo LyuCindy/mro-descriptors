@@ -1,0 +1,26 @@
+# Local runs and research inputs
+work/
+.venv/
+__pycache__/
+*.py[cod]
+*.vasp
+*.cif
+*.xyz
+*.extxyz
+POSCAR
+CONTCAR
+*.csv
+*.npy
+*.npz
+*.ckpt
+*.pt
+*.pth
+*.zip
+*.tar*
+*.docx
+*.pdf
+*.log
+.env
+!examples/NT4.vasp
+!examples/NT8.vasp
+!examples/ZrCuAl_demo.vasp

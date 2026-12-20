@@ -1,0 +1,9 @@
+numpy==1.26.4
+scipy==1.13.1
+ase==3.23.0
+networkx==3.3
+pandas==2.2.2
+sympy==1.13.3
+dscribe==2.1.2
+gudhi==3.11.0
+scikit-learn==1.9.1
