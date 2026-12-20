@@ -9,6 +9,11 @@ from collections import defaultdict
 import numpy as np
 import pandas as pd
 
+if __package__:
+    from .MRO_PH_step3 import build_feature_names
+else:
+    from MRO_PH_step3 import build_feature_names
+
 
 # ---------------------------
 # I/O utils
@@ -63,8 +68,10 @@ def main():
     ap.add_argument("--step2_glob", type=str, default="step2_output*")
 
     # from Step3
-    ap.add_argument("--indices_npy", type=str, default="ph/indices_selected_global.txt")
-    ap.add_argument("--feature_names_txt", type=str, default="ph/feature_names_selected_global.txt")
+    ap.add_argument("--selection_dir", default="step3_global_out_150",
+                    help="Output directory of Step 3, relative to --root")
+    ap.add_argument("--indices_npy", help="Override the Step 3 index file (.npy or .txt)")
+    ap.add_argument("--feature_names_txt", help="Override the Step 3 feature names")
 
     # output
     ap.add_argument("--outdir", type=str, default="step4_extract_150")
@@ -92,9 +99,10 @@ def main():
     ensure_dir(OUTDIR)
 
     # -------- load indices
-    idx_path = os.path.join(ROOT, args.indices_npy)
+    idx_path = os.path.join(ROOT, args.indices_npy or
+                            os.path.join(args.selection_dir, "indices_selected_global.npy"))
     if not os.path.isfile(idx_path):
-        raise RuntimeError(f"indices_npy not found: {idx_path}")
+        ap.error(f"Missing {idx_path}. Run Step 3 and set --selection_dir to its output directory.")
     indices = (np.loadtxt(idx_path, dtype=int) if idx_path.endswith(".txt") else np.load(idx_path, allow_pickle=False).astype(int)).reshape(-1)
     if indices.size <= 0:
         raise RuntimeError("indices_npy is empty.")
@@ -102,18 +110,14 @@ def main():
         raise ValueError("Use distinct non-negative indices.")
     target_dim = int(indices.size)
 
-    # -------- load feature names (optional)
-    feat_names = None
-    names_path = os.path.join(ROOT, args.feature_names_txt)
-    if os.path.isfile(names_path):
-        with open(names_path, "r", encoding="utf-8") as f:
-            lines = [ln.strip() for ln in f.readlines() if ln.strip()]
-        if len(lines) == target_dim:
-            feat_names = lines
-        else:
-            raise ValueError(f"Expected {target_dim} feature names, got {len(lines)}")
-    if feat_names is None:
-        feat_names = [f"feat_{i:03d}" for i in range(target_dim)]
+    names_path = os.path.join(ROOT, args.feature_names_txt or
+                              os.path.join(args.selection_dir, "feature_names_selected_global.txt"))
+    if not os.path.isfile(names_path):
+        ap.error(f"Missing {names_path}. Use the names and indices from the same Step 3 run.")
+    with open(names_path, encoding="utf-8") as f:
+        feat_names = [line.strip() for line in f if line.strip()]
+    if len(feat_names) != target_dim or len(set(feat_names)) != target_dim:
+        raise ValueError(f"Expected {target_dim} distinct feature names in {names_path}")
 
     # -------- discover step2 dirs (under step2_parent)
     step2_base = os.path.join(ROOT, args.step2_parent)
@@ -175,6 +179,10 @@ def main():
             f"Likely extracting from a different meta-layout group than Step3 used."
         )
 
+    layout = build_feature_names(meta0)
+    if [layout[i] for i in indices] != feat_names:
+        raise ValueError("The Step 3 selection does not match the Step 2 feature layout.")
+
     print(f"[Step4] Extracting {target_dim} dims from D={D} | N_structures={len(items)}")
 
     # -------- extract
@@ -186,8 +194,8 @@ def main():
             raise ValueError(f"Invalid feature vector in {fp}")
 
 
-        col1 = f"{tag_raw}.vasp"
-        col2 = f"{tag_raw}.vasp.cif"
+        col1 = read_json(mp).get("source_name") or f"{tag_raw}.vasp"
+        col2 = col1 if col1.lower().endswith(".cif") else f"{col1}.cif"
 
         x_sel = x[indices]
 
@@ -231,8 +239,8 @@ def main():
         "tag_source": args.tag_source,
         "step2_parent": args.step2_parent,
         "step2_glob": args.step2_glob,
-        "col1_rule": "<folder_name>.vasp",
-        "col2_rule": "<folder_name>.vasp.cif",
+        "col1_rule": "source filename, or <tag>.vasp for legacy inputs",
+        "col2_rule": "CIF filename or <source filename>.cif",
     }
     rep_path = os.path.join(OUTDIR, "step4_extract_report.json")
     with open(rep_path, "w", encoding="utf-8") as f:

@@ -66,19 +66,11 @@ Replace the input file with a directory of structures of one composition. Choose
 | NT8 | 15 | 127 | — | — | — |
 | ZrCuAl | 6 | — | 150 | 150 | 150 |
 
-To fit a feature selection on a new training set, use `python select_features.py --help`. To estimate cation–oxygen cutoffs from an ensemble, use `python derive_pair_cutoffs_from_rdf.py --help`.
+For feature selection outside the PH workflow, use `python select_features.py --help`. To estimate cation–oxygen cutoffs from an ensemble, use `python derive_pair_cutoffs_from_rdf.py --help`.
 
 # 4. Calculate Persistent Homology
 
-Run steps 1 and 2 to construct the persistence diagrams and feature vectors. Step 4 uses the supplied indices and feature names. Run step 3 only to fit a new feature selection on training data.
-
-```bash
-python ph/MRO_PH_step1.py --in_path examples/ZrCuAl_demo.vasp --out_dir work/ph1 --force_pbc --lattice_search_range 2 --seed 42
-python ph/MRO_PH_step2.py --step1_root work/ph1 --out_root work/step2/step2_output --include_hierarchy
-python ph/MRO_PH_step4.py --step2_parent work/step2 --outdir work/ph150
-```
-
-The file `work/ph150/global150_all_structures.csv` contains two identifiers and 150 PH features. Join the PH and PDM tables by structure identifier.
+See the [PH workflow](descriptors/ph/README.md) for the single-structure example and the selection of 150 features from a training set.
 
 # 5. Paired Sampling with ApolloX
 

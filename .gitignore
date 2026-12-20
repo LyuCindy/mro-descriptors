@@ -32,3 +32,9 @@ Thumbs.db
 *.pfx
 *.env
 *.sqlite*
+
+# Local PH feature selections
+indices_selected_global.txt
+feature_names_selected_global.txt
+step3_global_out_150/
+step4_extract_150/

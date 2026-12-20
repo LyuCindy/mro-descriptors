@@ -750,6 +750,7 @@ def process_one_structure(step1_root: str,
 
     meta = {
         "tag": tag,
+        "source_name": os.path.basename(summ.get("structure_file", "")),
         "dims": dims,
         "n_t": int(n_t),
         "t_max_global": float(t_max_global),

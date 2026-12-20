@@ -1028,7 +1028,7 @@ def main():
     }
     write_json(os.path.join(OUTDIR, "global_step3_report.json"), report)
 
-    print("\n✅ DONE (GLOBAL ONE-SHOT 150-D, energy from sorted_energies_ALL.csv)")
+    print(f"Selected {indices.size} features using {sorted_csv_path}")
     print(f"Outdir: {OUTDIR}")
     print("Key files:")
     print("  - indices_selected_global.npy / .txt")
