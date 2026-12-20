@@ -57,14 +57,15 @@ python compute.py ZrCuAl vboo examples/ZrCuAl_demo.vasp --descriptor-only -o wor
 
 ## 3.3 Batch Calculation and Output
 
-Replace the input file with a directory of structures of one composition. Choose a new output path for each run. The output CSV contains the structure name, PDM columns and the requested features. Use `--descriptor-only` to omit PDM. The [configuration files](config/) specify the feature order for the main comparisons, neighbour cutoffs and Voronoi classes.
+Place structures of the same composition in one directory. This command processes all NT4 structures in `structures/NT4/`.
 
-| System | PDM | Poly / Motif | SOAP | Voronoi + BOO | PH |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| TiO2, Ta2O5 | 3 | 27 | — | — | — |
-| NT4 | 15 | 131 | — | — | — |
-| NT8 | 15 | 127 | — | — | — |
-| ZrCuAl | 6 | — | 150 | 150 | 150 |
+```bash
+python compute.py NT4 poly structures/NT4/ -o work/NT4_batch.csv
+```
+
+The CSV contains one row per structure, with the filename, PDM counts and requested features. Add `--descriptor-only` to omit the PDM counts. Choose a new output filename for each run.
+
+See the [configuration files](config/) for feature order, neighbour cutoffs and Voronoi classes.
 
 For feature selection outside the PH workflow, use `python select_features.py --help`. To estimate cation–oxygen cutoffs from an ensemble, use `python derive_pair_cutoffs_from_rdf.py --help`.
 
