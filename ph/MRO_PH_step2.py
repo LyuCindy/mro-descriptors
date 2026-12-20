@@ -352,6 +352,7 @@ def maybe_plot_debug(out_dir: str,
                      y_grid: np.ndarray):
     try:
         import matplotlib.pyplot as plt
+        plt.rcParams.update({"font.family": "Arial", "axes.grid": False})
     except Exception:
         return
 
@@ -370,7 +371,7 @@ def maybe_plot_debug(out_dir: str,
         plt.ylabel("Death")
         plt.title(f"{tag} | {ch_name} | H{dim} | rep={rep_factor} | PD(clean)")
         plt.tight_layout()
-        plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_pd.png"), dpi=200)
+        plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_pd.png"), dpi=300)
         plt.close()
 
     # Curves (dual y-axis)
@@ -391,7 +392,7 @@ def maybe_plot_debug(out_dir: str,
 
     plt.title(f"{tag} | {ch_name} | H{dim} | rep={rep_factor} | norm={norm_mode} | apf={apf_mode}")
     plt.tight_layout()
-    plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_curves.png"), dpi=200)
+    plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_curves.png"), dpi=300)
     plt.close(fig)
 
     # PI heatmap
@@ -402,7 +403,7 @@ def maybe_plot_debug(out_dir: str,
     plt.ylabel("lifetime")
     plt.title(f"{tag} | {ch_name} | H{dim} | rep={rep_factor} | PI(norm)")
     plt.tight_layout()
-    plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_pi.png"), dpi=200)
+    plt.savefig(os.path.join(plots_dir, f"{ch_safe}_H{dim}_pi.png"), dpi=300)
     plt.close()
 
 # -----------------------

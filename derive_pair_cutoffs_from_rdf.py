@@ -402,6 +402,7 @@ def main() -> None:
     if args.plots:
         try:
             import matplotlib.pyplot as plt
+            plt.rcParams.update({"font.family": "Arial", "axes.grid": False})
             plt.figure(figsize=(7.2, 4.8))
             for _, _, key, out_key in pair_specs:
                 g_s = np.asarray(rdf_table[f"g_{out_key}_smooth"])

@@ -530,6 +530,7 @@ def save_hierarchy_json(out_dir: str, channel: str, dim: int,
 def plot_pd_and_hierarchy(pairs: np.ndarray, nodes: List[HierNode], out_png: str, title: str):
     try:
         import matplotlib.pyplot as plt
+        plt.rcParams.update({"font.family": "Arial", "axes.grid": False})
     except Exception:
         return
 
@@ -547,7 +548,7 @@ def plot_pd_and_hierarchy(pairs: np.ndarray, nodes: List[HierNode], out_png: str
     plt.ylabel("Death (Å$^2$)")
     plt.title(title)
     plt.tight_layout()
-    plt.savefig(out_png, dpi=200)
+    plt.savefig(out_png, dpi=300)
     plt.close()
 
     if nodes:
@@ -558,7 +559,7 @@ def plot_pd_and_hierarchy(pairs: np.ndarray, nodes: List[HierNode], out_png: str
         plt.ylabel("Count")
         plt.title(title + " | Depth distribution")
         plt.tight_layout()
-        plt.savefig(out_png.replace(".png", "_depth.png"), dpi=200)
+        plt.savefig(out_png.replace(".png", "_depth.png"), dpi=300)
         plt.close()
 
 

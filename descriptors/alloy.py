@@ -311,13 +311,19 @@ def soap_create(soap, atoms):
     return np.asarray(x, dtype=np.float64)
 
 
+def soap_features(atoms):
+    atoms = atoms.copy()
+    atoms.wrap()
+    soap = make_soap(sorted(set(atoms.get_chemical_symbols())), 6., 8, 6, .5, True, 'inner')
+    vector = l2_normalize(soap_create(soap, atoms).reshape(-1)).astype(np.float32)
+    return {f"SOAP_inner|f{j}": v for j, v in enumerate(vector)}
+
+
 def calculate(atoms, family):
     atoms = atoms.copy()
     atoms.wrap()
     if family == 'soap':
-        soap = make_soap(['Al', 'Cu', 'Zr'], 6., 8, 6, .5, True, 'inner')
-        vector = l2_normalize(soap_create(soap, atoms).reshape(-1)).astype(np.float32)
-        return {f"SOAP_inner|f{j}": v for j,v in enumerate(vector)}
+        return soap_features(atoms)
     if family != 'vboo':
         raise ValueError(f"Unknown alloy descriptor {family}")
     faces = periodic_voronoi(atoms)

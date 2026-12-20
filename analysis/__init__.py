@@ -1,1 +1,1 @@
-"""Cell protocols and checks for the paired comparisons."""
+"""Paired generation, structural order and energy analysis."""

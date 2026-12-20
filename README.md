@@ -2,11 +2,11 @@
 
 ## Overview
 
-MRO Descriptors calculates structural features from periodic oxide and metallic glass structures. The outputs can be used as conditioning inputs for [ApolloX](https://github.com/FNC001/ApolloX).
+MRO Descriptors calculates structural features from periodic oxide and metallic glass structures. Pair counts and polyhedral descriptors can be used as conditioning inputs for [ApolloX](https://github.com/FNC001/ApolloX).
 
 ## Features
 
-- Element-pair counts (PDM), polyhedral coordination and connectivity, bond angles and rings
+- Element-pair counts (PDM), polyhedral coordination and connectivity
 - Smooth overlap of atomic positions (SOAP), Voronoi motifs and bond-orientational order (BOO)
 - Persistent homology (PH)
 - Paired sampling with fixed-cell or volume control in ApolloX
@@ -42,12 +42,11 @@ The [examples](examples/) directory contains two niobate reference glasses and a
 python compute.py NT4 pdm examples/NT4.vasp -o work/pairs.csv
 python compute.py NT4 poly examples/NT4.vasp -o work/NT4.csv
 python compute.py NT8 poly examples/NT8.vasp -o work/NT8.csv
-python compute.py NT4 angle examples/NT4.vasp --descriptor-only -o work/angles.csv
-python compute.py NT8 angle examples/NT8.vasp --descriptor-only -o work/NT8_angles.csv
-python compute.py NT8 ring examples/NT8.vasp -o work/rings.csv
+python compute.py NT4 links examples/NT4.vasp --descriptor-only -o work/NT4_links.csv
+python compute.py NT8 links examples/NT8.vasp --descriptor-only -o work/NT8_links.csv
 ```
 
-Use `poly` for Poly in binary oxides and Motif in niobates. For NT4 and NT8, `angle` uses the 150 feature names selected for each system in [config](config/). Add `--full-angle` when loading an ApolloX checkpoint trained with the full angle block.
+Use `poly` for Poly in binary oxides and Motif in niobates. For the two niobates, `links` groups the element-resolved sharing rates into Nb–Nb, Nb–RE and RE–RE pairs. Each pair has one rate per cation for corner, edge and face sharing. For Ta2O5, use `angle` or `ring` with a Ta2O5 input structure for the additional comparisons in Supplementary Fig. S3.
 
 ## 3.2 Metallic Glasses
 
@@ -58,20 +57,16 @@ python compute.py ZrCuAl vboo examples/ZrCuAl_demo.vasp --descriptor-only -o wor
 
 ## 3.3 Batch Calculation and Output
 
-Replace the input file with a directory to process multiple structures. Specify a new output filename for each run.
+Replace the input file with a directory of structures of one composition. Choose a new output path for each run. The output CSV contains the structure name, PDM columns and the requested features. Use `--descriptor-only` to omit PDM. The [configuration files](config/) specify the feature order for the main comparisons, neighbour cutoffs and Voronoi classes.
 
-```bash
-python compute.py NT4 angle examples/NT4.vasp -o work/PDM_Angle.csv
-```
+| System | PDM | Poly / Motif | SOAP | Voronoi + BOO | PH |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TiO2, Ta2O5 | 3 | 27 | — | — | — |
+| NT4 | 15 | 131 | — | — | — |
+| NT8 | 15 | 127 | — | — | — |
+| ZrCuAl | 6 | — | 150 | 150 | 150 |
 
-Each row contains a filename followed by PDM and the requested descriptor. Use `--descriptor-only` to omit PDM. The table lists the dimensions of each block separately.
-
-| System | PDM | Poly / Motif | Angle | Ring | SOAP | Voronoi + BOO | PH |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| TiO2, Ta2O5 | 3 | 27 | 84 | 23 | — | — | — |
-| NT4 | 15 | 131 | 150 | 23 | — | — | — |
-| NT8 | 15 | 127 | 150 | 23 | — | — | — |
-| ZrCuAl | 6 | — | — | — | 150 | 150 | 150 |
+To fit a feature selection on a new training set, use `python select_features.py --help`. To estimate cation–oxygen cutoffs from an ensemble, use `python derive_pair_cutoffs_from_rdf.py --help`.
 
 # 4. Calculate Persistent Homology
 
@@ -118,3 +113,13 @@ python -m analysis.check_yields path/to/Source_Data.zip
 ```
 
 The command prints the qualifying structure counts by model, screening criterion and volume-mismatch quartile.
+
+# 7. Connectivity and Energy Prediction
+
+Use the same Source Data archive to compare leave-one-run-out energy predictions with and without the nine connectivity rates (Fig. 3g).
+
+```bash
+python -m analysis.connectivity path/to/Source_Data.zip -o work/connectivity.csv
+```
+
+The CSV lists mean absolute errors in meV per atom for each held-out run and for all structures pooled at each order cutoff.

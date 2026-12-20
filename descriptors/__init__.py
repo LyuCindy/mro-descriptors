@@ -1,1 +1,1 @@
-"""Structure descriptors for oxides and metallic glasses."""
+"""Structural descriptors for disordered oxides and metallic glasses."""

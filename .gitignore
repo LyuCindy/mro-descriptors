@@ -24,3 +24,11 @@ CONTCAR
 !examples/NT4.vasp
 !examples/NT8.vasp
 !examples/ZrCuAl_demo.vasp
+
+.DS_Store
+Thumbs.db
+*.key
+*.pem
+*.pfx
+*.env
+*.sqlite*
